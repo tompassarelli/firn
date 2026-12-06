@@ -22,11 +22,6 @@ in
       type = lib.types.str;
       description = "Absolute path of the token file the broker reads fresh on each use for the GitHub credential, loaded by systemd as a credential so the broker never reads an operator's home";
     };
-    threadsLedgerKeyFile = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = null;
-      description = "Unused since north removed the broker's ledger forward (north#1650); goes once no host sets it";
-    };
     githubAppKeyFile = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
@@ -36,16 +31,6 @@ in
       type = lib.types.nullOr lib.types.str;
       default = null;
       description = "Absolute path of the North Lander App key (north-lander.yaml), decrypted at system activation and loaded by systemd as a credential, so the broker mints the lander's installation tokens here; null leaves the broker without the key";
-    };
-    threadsLedgerHost = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = null;
-      description = "Unused since north removed the broker's ledger forward (north#1650); goes once no host sets it";
-    };
-    threadsLedgerHostKey = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = null;
-      description = "Unused since north removed the broker's ledger forward (north#1650); goes once no host sets it";
     };
   };
   config = lib.mkIf cfg.enable {
