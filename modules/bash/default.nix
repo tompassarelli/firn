@@ -35,7 +35,6 @@ in
           run ${pkgs.writeShellScript "local-bin-links" (builtins.readFile ./local-bin-links.sh)}
         '';
         file = {
-          ".local/libexec/convo/python3".source = "${pkgs.python3}/bin/python3";
           ".local/share/firn/bin".source =
             hm.config.lib.file.mkOutOfStoreSymlink "${hm.config.home.homeDirectory}/code/nixos-config/main/dotfiles/bin";
           ".local/share/north/bin".source =

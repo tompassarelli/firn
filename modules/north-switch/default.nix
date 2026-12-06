@@ -24,8 +24,6 @@ in
         "whiterabbit"
         "nexus"
         "gex45"
-        "cpx62"
-        "cpx62b"
       ];
       description = "The fleet hosts `north fleet off` reaches over ssh besides this one.";
     };
@@ -52,8 +50,12 @@ in
     };
   };
   config = lib.mkIf cfg.enable {
-    home-manager.users.${username} = _: {
-      home.packages = [ pkgs.north-switch ];
+    home-manager.users.${username} = hm: {
+      home = {
+        packages = [ pkgs.north-switch ];
+        file.".local/share/north-switch/bin/north".source = "${pkgs.north-switch}/bin/north-switch";
+        sessionPath = lib.mkAfter [ "${hm.config.home.homeDirectory}/.local/share/north-switch/bin" ];
+      };
       xdg.configFile."north/fleet-units".text =
         lib.concatStringsSep "\n" (lines "host" ++ lines "unit" ++ lines "keep") + "\n";
     };

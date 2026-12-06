@@ -12,7 +12,4 @@ rustPlatform.buildRustPackage {
     "north-switch"
   ];
   doCheck = false;
-  postInstall = ''
-    ln -s north-switch $out/bin/north
-  '';
 }
