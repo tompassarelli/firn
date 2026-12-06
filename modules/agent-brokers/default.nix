@@ -23,8 +23,9 @@ in
       description = "Absolute path of the token file the broker reads fresh on each use for the GitHub credential, loaded by systemd as a credential so the broker never reads an operator's home";
     };
     threadsLedgerKeyFile = lib.mkOption {
-      type = lib.types.str;
-      description = "Absolute path of the threads ledger key, loaded by systemd as a credential for the ledger forward";
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "Unused since north removed the broker's ledger forward (north#1650); goes once no host sets it";
     };
     githubAppKeyFile = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
@@ -37,12 +38,14 @@ in
       description = "Absolute path of the North Lander App key (north-lander.yaml), decrypted at system activation and loaded by systemd as a credential, so the broker mints the lander's installation tokens here; null leaves the broker without the key";
     };
     threadsLedgerHost = lib.mkOption {
-      type = lib.types.str;
-      description = "Host name of the threads ledger, whose key the broker's ssh trusts from the system known-hosts file";
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "Unused since north removed the broker's ledger forward (north#1650); goes once no host sets it";
     };
     threadsLedgerHostKey = lib.mkOption {
-      type = lib.types.str;
-      description = "Public host key of the threads ledger, in the form ssh_known_hosts reads";
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "Unused since north removed the broker's ledger forward (north#1650); goes once no host sets it";
     };
   };
   config = lib.mkIf cfg.enable {
@@ -63,10 +66,6 @@ in
       description = "north credential broker";
     };
     users.groups.${user} = { };
-    programs.ssh.knownHosts.threads-ledger = {
-      hostNames = [ cfg.threadsLedgerHost ];
-      publicKey = cfg.threadsLedgerHostKey;
-    };
     systemd.services.north-broker = {
       description = "north credential broker: the system socket for operator tools and the agent socket for the agent user";
       wantedBy = [ "multi-user.target" ];
@@ -78,7 +77,6 @@ in
         SupplementaryGroups = [ agent.name ];
         LoadCredential = [
           "github-installation-token:${cfg.githubInstallationTokenFile}"
-          "threads-ledger.key:${cfg.threadsLedgerKeyFile}"
         ]
         ++ lib.optional (cfg.githubAppKeyFile != null) "github-app.yaml:${cfg.githubAppKeyFile}"
         ++ lib.optional (cfg.landerAppKeyFile != null) "north-lander.yaml:${cfg.landerAppKeyFile}";

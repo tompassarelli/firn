@@ -84,12 +84,8 @@ let
     "the broker's runtime directories are 0750, the mode its own socket directory check requires" =
       brokerService.RuntimeDirectoryMode == "0750";
     "the broker loads its credentials from paths, never from an operator's home" =
-      lib.length brokerService.LoadCredential == 2
-      && lib.hasPrefix "github-installation-token:" (lib.head brokerService.LoadCredential)
-      && lib.hasPrefix "threads-ledger.key:" (lib.last brokerService.LoadCredential);
-    "the ledger host's key is in the system known-hosts file, so the broker's ssh needs no home" =
-      e.programs.ssh.knownHosts ? threads-ledger
-      && lib.elem "ledger.fixture.invalid" e.programs.ssh.knownHosts.threads-ledger.hostNames;
+      lib.length brokerService.LoadCredential == 1
+      && lib.hasPrefix "github-installation-token:" (lib.head brokerService.LoadCredential);
     "no unit runs as the operator, so the broker sees the agent's own credentials" = !runsAsOperator;
     "the cache seed runs once, behind a stamp only root writes" =
       e.systemd.services.agent-cache-seed.unitConfig.ConditionPathExists

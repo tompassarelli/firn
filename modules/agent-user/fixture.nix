@@ -19,9 +19,6 @@
         package = pkgs.coreutils;
         policy = "/etc/north-broker/policy.toml";
         githubInstallationTokenFile = "/run/secrets/github-installation-token";
-        threadsLedgerKeyFile = "/run/secrets/threads-ledger.key";
-        threadsLedgerHost = "ledger.fixture.invalid";
-        threadsLedgerHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFixtureHostKeyNotARealKey";
       };
       agent-cache-seed = {
         enable = true;
