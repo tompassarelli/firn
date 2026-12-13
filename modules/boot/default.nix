@@ -19,6 +19,7 @@ in
         "nmi_watchdog=panic"
         "amdgpu.cwsr_enable=0"
         "amdgpu.dcdebugmask=0x10"
+        "nvme_core.default_ps_max_latency_us=0"
       ];
       loader = {
         efi.canTouchEfiVariables = true;
