@@ -23,6 +23,7 @@
           "nscd.service"
           "polkit.service"
           "rfkill-guard.service"
+          "smartd.service"
           "systemd-journald.service"
           "systemd-logind.service"
           "systemd-oomd.service"
