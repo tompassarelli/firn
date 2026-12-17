@@ -31,7 +31,7 @@ in
       ACTION=="add", SUBSYSTEM=="drm", KERNEL=="card[0-9]*", DRIVERS=="amdgpu", ATTR{device/power_dpm_force_performance_level}="high"
     '';
     systemd.services.nvme-link-substates-off = {
-      description = "Turn off PCIe ASPM L1.1 and L1.2 on the WD NVMe drive's link";
+      description = "Turn off PCIe ASPM L1.2 on the WD NVMe drive's link";
       wantedBy = [ "multi-user.target" ];
       serviceConfig = {
         Type = "oneshot";
@@ -41,7 +41,6 @@ in
         for dev in /sys/bus/pci/devices/*; do
           [ "$(cat "$dev/vendor")" = 0x15b7 ] && [ "$(cat "$dev/class")" = 0x010802 ] || continue
           echo 0 > "$dev/link/l1_2_aspm"
-          echo 0 > "$dev/link/l1_1_aspm"
         done
       '';
     };
