@@ -18,7 +18,9 @@ in
       '';
       kanata = {
         enable = true;
-        package = pkgs.unstable.kanata;
+        package = pkgs.unstable.kanata.overrideAttrs (old: {
+          patches = (old.patches or [ ]) ++ [ ./no-controller-buttons.patch ];
+        });
         keyboards = lib.mkIf (cfg.devices != [ ]) {
           main = {
             inherit (cfg) devices;

@@ -1,0 +1,15 @@
+--- a/src/oskbd/linux.rs
++++ b/src/oskbd/linux.rs
+@@ -385,7 +385,11 @@
+         // TODO investigate the rare possibility that a device is e.g. a Joystick and a Keyboard or a Mouse at the same time, which could lead to lost events
+ 
+         // For some reason 0..0x300 (max value for a key) doesn't work, the closest that I've got to work is 560
+-        let keys = evdev::AttributeSet::from_iter((0..560).map(evdev::KeyCode));
++        let keys = evdev::AttributeSet::from_iter(
++            (0..560)
++                .filter(|code| !(0x120..0x140).contains(code) && !(0x150..0x160).contains(code))
++                .map(evdev::KeyCode),
++        );
+         let relative_axes = evdev::AttributeSet::from_iter([
+             RelativeAxisCode::REL_WHEEL,
+             RelativeAxisCode::REL_HWHEEL,
