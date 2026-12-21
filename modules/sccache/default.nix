@@ -50,7 +50,7 @@ let
     done
     if [[ $out =~ ^(${config.myConfig.modules.users.homeDir}/code/[^/]+/(worktrees/[^/]+|main))(/|$) ]]; then
       export SCCACHE_BASEDIRS=''${BASH_REMATCH[1]}
-      export SCCACHE_SERVER_PORT=$((20000 + $(printf %s "$SCCACHE_BASEDIRS" | ${pkgs.coreutils}/bin/cksum | ${pkgs.coreutils}/bin/cut -d' ' -f1) % 20000))
+      export SCCACHE_SERVER_PORT=$((16400 + $(printf %s "$SCCACHE_BASEDIRS" | ${pkgs.coreutils}/bin/cksum | ${pkgs.coreutils}/bin/cut -d' ' -f1) % 16000))
     fi
     ${remoteLevel}
     ${startOrBypass}
