@@ -9,5 +9,9 @@ let
 in
 {
   options.myConfig.modules.tmux.enable = lib.mkEnableOption "tmux terminal multiplexer";
-  config = lib.mkIf cfg.enable { environment.systemPackages = [ pkgs.tmux ]; };
+  config = lib.mkIf cfg.enable {
+    environment.systemPackages = [ pkgs.tmux ];
+    # tmux puts each pane in a transient scope that takes the user manager's DefaultOOMPolicy.
+    systemd.user.extraConfig = "DefaultOOMPolicy=continue";
+  };
 }
