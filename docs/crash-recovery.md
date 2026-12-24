@@ -307,25 +307,14 @@ battery discharged while plugged in: 58% to 49% between 13:36 and 15:04, and 2 W
 31% at 17:20. `modules/thermal-management` chose the profile from the charger's presence
 alone and never read whether the battery was charging.
 
-**The rule now (firn#67).** auto-cpufreq no longer sets the platform profile on the
-charger; `modules/thermal-management/profile.sh` does, from the charger, the battery's
-state and the gaming hold, read through the same supply readers as the power-off rule
-(`modules/upower/power-readings.sh`).
+**The first rule (firn#67, removed 24 Dec 2026).** A timer switched between performance and
+balanced from the battery's state, so under load the laptop went back to performance about
+every seven minutes until the battery drained again, and a gaming hold kept it there.
 
-- Charger connected: performance, which keeps firn#43's purpose.
-- Charger connected and discharging on two readings at least 60 s apart, with no reading
-  between them that says otherwise: balanced.
-- Back to performance once the battery has charged for five minutes without a break, or
-  at once when it reads full or not charging (held at its charge limit).
-- Gaming hold on (`north capacity gaming status`): performance whatever the battery does.
-  The rule reads the hold's marker, `/run/user/*/agent-capacity-v1/gaming.json`, so it
-  needs no north at boot; with no marker it behaves as if no hold is on.
-- Charger absent: the profile is left to auto-cpufreq's battery setting, balanced.
-
-`charger-profile.timer` takes a reading every 20 s and a udev rule takes one on every
-`power_supply` change event. `bash modules/thermal-management/profile.test.sh` walks this
-table as a timeline against fake readings. Each switch writes one `power-state` line:
-
-```
-power-state: profile balanced (was: performance): charger connected, battery discharging for 60 s, gaming hold off: 31%, 2.0 W
-```
+**The rule now.** The platform profile is balanced on the charger as on battery, set by
+auto-cpufreq; turbo and the performance energy preference stay on for the charger. Measured
+24 Dec 2026 with a browser game drawing as fast as it can at 2880x1920, 12 s rounds: in
+performance the laptop reached 57 to 62 W, more than the 60 W charger gives, and the hardware
+brake (PROCHOT) held every core at 0.6 GHz in 34 of about 95 s, 83 frames a second on
+average (9 rounds). In balanced it drew about 51 W with no braked second and 101 frames a
+second (32 rounds). A stronger charger would make performance worth measuring again.
