@@ -6,10 +6,6 @@
     job-run.scratchInMemory = 8;
     seat-probe.enable = true;
     north-land.enable = true;
-    agent-runtime-update.watch = [
-      "gex45"
-      "nexus"
-    ];
     system.stateVersion = "25.05";
 
     capacity-watchdog = {
@@ -80,7 +76,6 @@
           "nexus-pull.timer"
           "nexus-restore-test.timer"
           "machine-update.timer"
-          "agent-runtime-update.timer"
           "north-runtime-follow.timer"
           "firn-host-follow.timer"
           "north-graph-retain.timer"
