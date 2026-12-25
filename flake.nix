@@ -42,7 +42,7 @@
     };
     quickshell = {
       inputs.nixpkgs.follows = "nixpkgs";
-      url = "git+https://git.outfoxxed.me/outfoxxed/quickshell";
+      url = "github:quickshell-mirror/quickshell";
     };
     walker = {
       inputs.elephant.follows = "elephant";

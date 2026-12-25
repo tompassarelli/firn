@@ -105,6 +105,7 @@
   "adds": {
     "development": [
       "north-runtime-follow",
+      "agent-runtime-update",
       "alsa-lib",
       "claude",
       "coverage-map-refresh",
