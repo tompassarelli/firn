@@ -1,6 +1,13 @@
 slug() { local s=${1#"$root"/}; echo "${s//\//%}"; }
 problem() { printf '%s\t%s\n' "$1" "$2" >> "$dest/problems.txt"; }
 
+present_objects() {
+  rm -f "$2/unpushed.bundle"
+  git --git-dir="$1" rev-list --objects --all --stdin --missing=print < "$1/on-origin" > "$1/wanted" || return 1
+  { grep '^?' "$1/wanted" || true; } > "$2/not-held-here.txt"
+  { grep -v '^?' "$1/wanted" || true; } | cut -d' ' -f1 | git --git-dir="$1" pack-objects -q --threads=2 --stdout > "$2/unpushed.pack"
+}
+
 repo() {
   local common=$1 d t url
   d=$dest/repos/$(slug "$common")
@@ -21,12 +28,12 @@ repo() {
   case $url in
     http://* | https://* | ssh://* | git@*)
       timeout 90 git --git-dir="$common" ls-remote origin > "$t/tips" 2> /dev/null || problem "origin did not answer, whole history bundled" "$common"
-      cut -f1 "$t/tips" | sort -u | git --git-dir="$t" cat-file --batch-check='%(objectname)' | sed -n '/ missing$/!s/^/^/p' > "$t/on-origin"
+      awk 'FILENAME == ARGV[1] { on[$2]; print $1; next } { b = $2; if (sub("^refs/remotes/origin/", "refs/heads/", b) && b in on) print $1 }' "$t/tips" "$d/refs.txt" | sort -u | git --git-dir="$t" cat-file --batch-check='%(objectname)' | sed -n '/ missing$/!s/^/^/p' > "$t/on-origin"
       ;;
     *) : > "$t/on-origin" ;;
   esac
   if [ -s "$t/packed-refs" ] && ! git --git-dir="$t" -c pack.threads=2 bundle create -q "$d/unpushed.bundle" --all --stdin < "$t/on-origin" 2> "$t/messages"; then
-    grep -q 'empty bundle' "$t/messages" || problem "bundle failed: $(grep -v '^warning' "$t/messages" | tail -n 1)" "$common"
+    grep -q 'empty bundle' "$t/messages" || present_objects "$t" "$d" || problem "neither bundle nor pack: $(grep -v '^warning' "$t/messages" | tail -n 1)" "$common"
   fi
   rm -rf "$t"
 }
