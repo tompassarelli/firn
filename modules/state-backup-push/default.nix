@@ -30,6 +30,7 @@ let
       pkgs.gnutar
       pkgs.findutils
       pkgs.coreutils
+      pkgs.gnugrep
     ];
     text = common + builtins.readFile ../nexus-backup/state-backup.sh;
   };
@@ -124,8 +125,19 @@ in
           "land-queue"
           "fleet/.archive"
           "fleet/.hosts"
+          "agents"
+          "verdict-cache"
+          "runtime-artifacts"
+          "cargo-metadata"
+          "head-north"
+          "graph.db"
+          "graph.db-wal"
+          "graph.db-shm"
+          "ledger.db"
+          "ledger.db-wal"
+          "ledger.db-shm"
         ];
-      description = "Bulk that is rebuilt or scratch: retired lanes, handoffs, pooled and retired accounts, archives";
+      description = "Bulk that is rebuilt or scratch: retired lanes, handoffs, pooled and retired accounts, archives, generated harness trees, caches, the fact graph; ledger.db is dumped separately";
     };
     ledgerDbs = lib.mkOption {
       type = lib.types.listOf lib.types.str;

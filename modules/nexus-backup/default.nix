@@ -19,6 +19,7 @@ let
       pkgs.gnutar
       pkgs.findutils
       pkgs.coreutils
+      pkgs.gnugrep
     ];
     text = ''
       recipients=(${lib.escapeShellArgs cfg.recipients})

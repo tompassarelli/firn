@@ -6,7 +6,12 @@ trap 'rm -rf "$work"' EXIT
 recipient_args=()
 for r in "${recipients[@]}"; do recipient_args+=(-r "$r"); done
 
-tarq() { tar "$@" 2>/dev/null || [ $? -eq 1 ]; }
+unreadable=$out/unreadable-$stamp.txt
+tarq() { LC_ALL=C tar "$@" 2> "$work/tar-messages" || [ $? -eq 1 ]; }
+list_unreadable() {
+  grep "Warning: " "$work/tar-messages" > "$unreadable" || true
+  echo "$(wc -l < "$unreadable") files unreadable, listed in $unreadable"
+}
 
 seal() {
   zstd -q "${zstd_args[@]}" | age "${recipient_args[@]}" -o "$out/$1.tmp"
@@ -41,9 +46,10 @@ if [ "${#existing[@]}" -gt 0 ]; then
     find "${existing[@]}" "${prune[@]}" -type f -newer "$marker" -print0 > "$work/changed" 2>/dev/null || true
     tarq -cf - --null --no-recursion --ignore-failed-read -T "$work/changed" | seal "state-incr-$stamp.tar.zst.age"
   fi
+  list_unreadable
 fi
 cp -p "$work/next-marker" "$marker"
 
-find "$out" -maxdepth 1 -name '*.age' -mtime "+$keep_days" -delete
+find "$out" -maxdepth 1 \( -name '*.age' -o -name 'unreadable-*.txt' \) -mtime "+$keep_days" -delete
 find "$out" -maxdepth 1 -name '*.tmp' -delete
 date -u +%Y-%m-%dT%H:%M:%SZ > "$out/last-ok"
